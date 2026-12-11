@@ -91,6 +91,14 @@ describe(`${manifest.id} frontend`, () => {
     ]);
   });
 
+  it("gives search room to wrap away from the monitor controls", async () => {
+    rendered = await renderWithApp(plugin, { manifest, locales, api });
+    rendered.renderTab("uptime", { isVisible: true });
+    const search = await screen.findByRole("textbox", { name: "Search" });
+    expect(search.parentElement?.classList.contains("flex-none")).toBe(true);
+    expect(search.parentElement?.classList.contains("sm:min-w-32")).toBe(true);
+  });
+
   it("lists monitors with their status", async () => {
     rendered = await renderWithApp(plugin, { manifest, locales, api });
     rendered.renderTab("uptime", { isVisible: true });
