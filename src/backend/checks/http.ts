@@ -167,6 +167,9 @@ export async function checkHttp(
     const first = new URL(config.url ?? "");
     let url = first;
     for (let hop = 0; ; hop++) {
+      if (url.protocol !== "http:" && url.protocol !== "https:") {
+        return failed("Only http and https URLs work");
+      }
       const { address } = await resolve(url.hostname, env.allowPrivate);
       const answer = await send(url, address, {
         method,

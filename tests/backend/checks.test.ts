@@ -204,6 +204,35 @@ describe("checkHttp", () => {
     });
   });
 
+  it("refuses redirects to non-http schemes", async () => {
+    const targetServer = await serve((_req, res) => res.end("reached"));
+    const port = new URL(targetServer).port;
+    for (const location of [
+      `ftp://127.0.0.1:${port}/reached`,
+      "file:///etc/passwd",
+    ]) {
+      const url = await serve((_req, res) => {
+        res.statusCode = 302;
+        res.setHeader("location", location);
+        res.end();
+      });
+      const asked: string[] = [];
+      const result = await checkHttp(
+        target({ config: { url } }),
+        env,
+        async (host, allowPrivate) => {
+          asked.push(host);
+          return resolveTarget(host, allowPrivate);
+        },
+      );
+      expect(asked).toEqual(["127.0.0.1"]);
+      expect(result).toMatchObject({
+        ok: false,
+        message: "Only http and https URLs work",
+      });
+    }
+  });
+
   it("gives up on a site that never answers", async () => {
     const hung: http.ServerResponse[] = [];
     const url = await serve((_req, res) => {
